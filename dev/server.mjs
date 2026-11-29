@@ -136,7 +136,8 @@ const F = engine.registerFilter.bind(engine);
 const handleize = (v) => String(v || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 F('asset_url', (v) => `/assets/${v}`);
 F('stylesheet_tag', (v) => `<link rel="stylesheet" href="${v}">`);
-F('script_tag', (v) => `<script src="${v}" defer></script>`);
+/* exactly what Shopify emits: no defer, so a layout that needs defer must write its own tag */
+F('script_tag', (v) => `<script src="${v}" type="text/javascript"></script>`);
 F('image_url', (img) => (typeof img === 'string' ? img : img?.src || ''));
 /* keyword arguments arrive as [key, value] pairs, as in Shopify's image_tag */
 F('image_tag', (url, ...args) => {

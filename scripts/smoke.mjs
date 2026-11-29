@@ -26,6 +26,9 @@ async function get(p, status = 200) {
 }
 function chrome(html, where) {
   check(`${where} no render error`, count(html, /Render error/g), 0);
+  /* theme.js sits in <head> and must not run before the body exists (live store bug, 26 Nov 2026) */
+  check(`${where} theme.js deferred`, count(html, /<script src="[^"]*theme\.js[^"]*" defer><\/script>/g), 1);
+  check(`${where} no blocking theme.js`, count(html, /<script src="[^"]*theme\.js[^"]*" type="text\/javascript">/g), 0);
   check(`${where} no raw liquid`, count(html, /\{%|\{\{ /g), 0);
   check(`${where} no missing section`, count(html, /section .+ missing/g), 0);
   check(`${where} no NaN/undefined`, count(html, />[^<]*(NaN|undefined|\[object Object\])[^<]*</g), 0);
