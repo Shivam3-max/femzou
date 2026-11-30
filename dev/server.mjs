@@ -47,7 +47,7 @@ const products = CAT.products.map((p, i) => {
     id, handle: p.handle, title: p.title, vendor: 'FemZou', type: p.type,
     url: `/products/${p.handle}`, available: true,
     description: `<p>${p.desc}</p>`,
-    tags: [p.cat, ...p.concerns, ...(p.pro ? ['professional'] : [])],
+    tags: [p.cat, ...p.concerns, ...(p.pro ? ['professional'] : []), ...(p.combo ? ['combo-offer'] : [])],
     variants: [variant], first_available_variant: variant, selected_or_first_available_variant: variant,
     has_only_default_variant: true,
     price: variant.price, price_min: variant.price, compare_at_price: variant.compare_at_price,
@@ -65,8 +65,24 @@ const products = CAT.products.map((p, i) => {
     },
   };
 });
-const P = (h) => products.find((x) => x.handle === h);
-const variantById = new Map(products.flatMap((p) => p.variants.map((v) => [v.id, { product: p, variant: v }])));
+/* the Pick Any 3 / Any 5 combos: fixed-price products tagged `combo`, hidden
+   from search (Shopify: seo.hidden = 1) and filtered out of grids by the theme */
+const combos = CAT.combos.map((c, i) => {
+  const id = 9000 + i;
+  const variant = { id: id * 100 + 1, title: 'Default Title', option1: 'Default Title', price: c.price * 100, compare_at_price: null, available: true, url: `/products/${c.handle}` };
+  const img = fs.existsSync(path.join(ROOT, 'catalog/images/_combos', `${c.handle}.jpg`))
+    ? { id: 1, position: 1, src: `/media/_combos/${c.handle}.jpg`, alt: c.title, width: 1200, height: 1200, aspect_ratio: 1 } : null;
+  return {
+    id, handle: c.handle, title: c.title, vendor: 'FemZou', type: 'Combo', url: `/products/${c.handle}`, available: true,
+    description: `<p>Pick any ${c.count} FemZou products for ₹${c.price}.</p>`, tags: ['combo'], template_suffix: 'combo',
+    variants: [variant], first_available_variant: variant, selected_or_first_available_variant: variant, has_only_default_variant: true,
+    price: variant.price, price_min: variant.price, compare_at_price: null,
+    images: img ? [img] : [], media: img ? [{ ...img, media_type: 'image', preview_image: img }] : [], featured_image: img, featured_media: img ? { ...img, preview_image: img } : null,
+    metafields: { femzou: { combo_count: field(c.count), size: field(`Any ${c.count}`), category: field(null) }, reviews: { rating: field(null), rating_count: field(null) } },
+  };
+});
+const P = (h) => products.find((x) => x.handle === h) || combos.find((x) => x.handle === h);
+const variantById = new Map([...products, ...combos].flatMap((p) => p.variants.map((v) => [v.id, { product: p, variant: v }])));
 
 /* ----------------------------- collections ---------------------------- */
 const collections = {};
@@ -79,10 +95,12 @@ function mkCollection(handle, title, list, line = '') {
   };
 }
 const src = (fn) => CAT.products.filter(fn).map((p) => P(p.handle));
-mkCollection('all', 'Shop All', products, 'The full FemZou range, for face, hair and body.');
+/* Shopify's /collections/all holds every product, combos included: the theme has to skip them */
+mkCollection('all', 'Shop All', [...products, ...combos], 'The full FemZou range, for face, hair and body.');
+mkCollection('combo-offer', 'Combo Offer', src((p) => p.combo), 'Every product you can pick in the Pick Any 3 and Pick Any 5 combos.');
 for (const c of CAT.categories) mkCollection(c.handle, c.title, src((p) => p.cat === c.handle), c.line);
 for (const c of CAT.concerns) mkCollection(c.handle, c.title, src((p) => p.concerns.includes(c.handle)), c.line);
-mkCollection('professional', 'FemZou Professional', src((p) => p.pro), 'Salon-strength hair care for the professional chair and the home.');
+mkCollection('professional', 'FemZou Professional', src((p) => p.pro), 'Salon-size packs and specialist care, for the professional chair and for home.');
 mkCollection('bestsellers', 'Bestsellers', src((p) => p.best), 'The formulas people keep coming back for.');
 mkCollection('body-lotions', 'Body Lotions', src((p) => p.type === 'Body Lotion'), 'Four fruit scents, one soft finish.');
 
@@ -102,18 +120,23 @@ function recalc() {
   cart.total_price = cart.items.reduce((n, i) => n + i.line_price, 0);
   cart.original_total_price = cart.total_price;
 }
-function addToCart(id, quantity = 1) {
+/* as in Shopify, the same variant with different line-item properties is a separate line */
+function addToCart(id, quantity = 1, properties = {}) {
   const rec = variantById.get(Number(id));
   if (!rec) return null;
   const { product, variant } = rec;
-  let line = cart.items.find((i) => i.variant_id === variant.id);
+  const props = properties && typeof properties === 'object' ? properties : {};
+  const sig = JSON.stringify(props);
+  let line = cart.items.find((i) => i.variant_id === variant.id && JSON.stringify(i.properties) === sig);
   if (line) line.quantity += quantity;
   else {
+    let h = 0;
+    for (const ch of sig) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
     line = {
-      key: `${variant.id}:fz`, id: variant.id, variant_id: variant.id, product_id: product.id, handle: product.handle,
+      key: `${variant.id}:${h.toString(16)}`, id: variant.id, variant_id: variant.id, product_id: product.id, handle: product.handle,
       product_title: product.title, variant_title: null, title: product.title, quantity, price: variant.price,
       original_price: variant.price, url: product.url, image: product.featured_image?.src || null,
-      properties: {}, options_with_values: [], product_type: product.type,
+      properties: props, options_with_values: [], product_type: product.type,
     };
     cart.items.push(line);
   }
@@ -285,7 +308,7 @@ const linklists = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/menus.json'),
 function globalsFor(extra) {
   return {
     settings, routes, shop, cart, linklists, collections, blogs,
-    all_products: Object.fromEntries(products.map((p) => [p.handle, p])),
+    all_products: Object.fromEntries([...products, ...combos].map((p) => [p.handle, p])),
     canonical_url: shop.url + (extra.path || '/'),
     request: { design_mode: false, page_type: extra.template, path: extra.path || '/', host: 'localhost' },
     content_for_header: '',
@@ -353,7 +376,9 @@ app.get('/collections/:handle', (req, res) => {
 app.get('/products/:handle', (req, res) => {
   const product = P(req.params.handle);
   if (!product) return notFound(req, res);
-  renderPage(req, res, { template: 'product', page_title: product.title, page_description: product.metafields.femzou.subtitle.value, data: { product } });
+  /* template_suffix picks templates/product.<suffix>.json, as in Shopify */
+  const template = product.template_suffix && fs.existsSync(path.join(THEME, 'templates', `product.${product.template_suffix}.json`)) ? `product.${product.template_suffix}` : 'product';
+  renderPage(req, res, { template, page_title: product.title, page_description: product.metafields.femzou.subtitle?.value || product.description.replace(/<[^>]+>/g, ''), data: { product } });
 });
 
 const pages = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/pages.json'), 'utf8'));
@@ -390,8 +415,8 @@ app.get('/search/suggest.json', (req, res) => {
 
 app.get('/cart.js', (req, res) => res.json(cart));
 app.post('/cart/add.js', (req, res) => {
-  const items = req.body.items || [{ id: req.body.id, quantity: req.body.quantity || 1 }];
-  const added = items.map((i) => addToCart(i.id, Number(i.quantity) || 1)).filter(Boolean);
+  const items = req.body.items || [{ id: req.body.id, quantity: req.body.quantity || 1, properties: req.body.properties }];
+  const added = items.map((i) => addToCart(i.id, Number(i.quantity) || 1, i.properties)).filter(Boolean);
   if (!added.length) return res.status(422).json({ status: 422, description: 'Variant not found' });
   res.json({ items: added });
 });

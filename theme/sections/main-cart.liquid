@@ -8,7 +8,7 @@
     <div class="cartpage__items" data-cart-items></div>
     <aside class="cartpage__sum" data-cart-foot>
       <div class="total"><span>Subtotal</span><strong data-cart-total></strong></div>
-      <p class="note">Taxes included. Shipping worked out at checkout.</p>
+      <p class="note">Taxes included. Delivery ₹{{ settings.shipping_fee_rupees | default: 150 }}, free on orders of ₹{{ settings.free_shipping_rupees | default: 999 }} or more.</p>
       <a class="btn btn--full" href="/checkout">Checkout</a>
     </aside>
   </div>

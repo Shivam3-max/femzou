@@ -2,7 +2,7 @@
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const FZ = window.FZ || { routes: {}, freeShip: 49900 };
+  const FZ = window.FZ || { routes: {}, freeShip: 99900 };
   const money = (p) => `₹${Math.round(p / 100).toLocaleString('en-IN')}`;
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const PH = '<div class="ph"><svg class="ph__i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.500" width="18" height="15" rx="1.500"/><circle cx="8.500" cy="9.500" r="1.600"/><path d="m3.500 17 5-4.600 3.400 3 3-2.500 5.600 4.600"/></svg></div>';
@@ -426,12 +426,18 @@
   /* ---- cart ---- */
   const headers = { 'content-type': 'application/json', accept: 'application/json' };
   async function getCart() { return (await fetch('/cart.js', { headers: { accept: 'application/json' } })).json(); }
+  /* line-item properties (a combo's picks); keys starting with _ stay private, as in Shopify */
+  function propsHTML(props) {
+    const rows = Object.entries(props || {}).filter(([k, v]) => !k.startsWith('_') && v);
+    return rows.length ? `<ul class="line__props">${rows.map(([, v]) => `<li>${esc(v)}</li>`).join('')}</ul>` : '';
+  }
   function lineHTML(l, i) {
     const img = l.image ? `<img src="${esc(l.image)}" alt="" loading="lazy" width="96" height="96">` : PH;
     return `<div class="line" data-line="${i + 1}">
       <a class="line__img slot slot--thumb" href="${esc(l.url)}" aria-label="${esc(l.product_title)}">${img}</a>
       <div class="line__body">
         <a class="line__t" href="${esc(l.url)}">${esc(l.product_title)}</a>
+        ${propsHTML(l.properties)}
         <div class="line__row">
           <div class="qty qty--s">
             <button type="button" data-line-dec aria-label="Decrease quantity"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
@@ -516,6 +522,168 @@
       const r = await fetch(FZ.routes.add || '/cart/add.js', { method: 'POST', headers, body: JSON.stringify({ items: items() }) });
       if (r.ok) location.href = '/checkout'; else b.disabled = false;
     });
+  });
+
+  /* ---- combo builder: pick any N products for one price ----
+     The combo is a fixed-price product; the picks ride along as line-item
+     properties ("Pick 1", "Pick 2", ...) and show on the order in admin. */
+  const X_ICON = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  $$('[data-ob]').forEach((ob) => {
+    const offers = $$('[data-ob-offer]', ob);
+    const cards = $$('[data-ob-item]', ob);
+    if (!offers.length || !cards.length) return;
+    const byId = new Map(cards.map((c) => [c.dataset.obItem, c]));
+    const slots = $('[data-ob-slots]', ob), status = $('[data-ob-status]', ob), priceEl = $('[data-ob-price]', ob);
+    const worthEl = $('[data-ob-worth]', ob), saveEl = $('[data-ob-save]', ob), cta = $('[data-ob-cta]', ob), tray = $('[data-ob-tray]', ob);
+    document.body.classList.add('has-ob-tray');
+    const KEY = 'fz-combo';
+    let offer = offers[0], picks = [];
+    const n = () => Number(offer.dataset.obOffer);
+
+    /* a combo in progress survives a trip to a product page and back */
+    try {
+      const s = JSON.parse(sessionStorage.getItem(KEY) || 'null');
+      if (s && Array.isArray(s.picks)) {
+        picks = s.picks.filter((id) => byId.has(String(id))).map(String);
+        offer = offers.find((o) => o.dataset.obOffer === String(s.n)) || offer;
+      }
+    } catch (e) { /* storage blocked: start empty */ }
+    const want = new URL(location.href).searchParams.get('pick');
+    const pre = ob.dataset.obPreselect;
+    offer = (pre && offers.find((o) => o.dataset.variant === pre)) || (want && offers.find((o) => o.dataset.obOffer === want)) || offer;
+    picks = picks.slice(0, n());
+    const remember = () => { try { sessionStorage.setItem(KEY, JSON.stringify({ n: n(), picks })); } catch (e) { /* ignore */ } };
+    const initials = (name) => name.split(/\s+/).slice(0, 2).map((w) => w[0] || '').join('').toUpperCase();
+
+    function paint() {
+      const max = n(), have = picks.length, full = have >= max, left = max - have;
+      offers.forEach((o) => o.setAttribute('aria-checked', String(o === offer)));
+      ob.classList.toggle('is-full', full);
+      const counts = new Map();
+      picks.forEach((id) => counts.set(id, (counts.get(id) || 0) + 1));
+      cards.forEach((c) => {
+        const q = counts.get(c.dataset.obItem) || 0;
+        c.classList.toggle('is-picked', q > 0);
+        $('[data-ob-add]', c).hidden = q > 0;
+        $('[data-ob-step]', c).hidden = q === 0;
+        $('[data-ob-qty]', c).textContent = q;
+        const badge = $('[data-ob-count]', c);
+        badge.hidden = q === 0;
+        badge.textContent = q > 1 ? `× ${q}` : '✓';
+      });
+      $$('[data-ob-cat-count]', ob).forEach((em) => {
+        const cat = em.dataset.obCatCount;
+        const k = cat ? picks.filter((id) => byId.get(id).dataset.cat === cat).length : 0;
+        em.textContent = k || '';
+      });
+      slots.innerHTML = Array.from({ length: max }, (_, i) => {
+        const id = picks[i];
+        if (!id) return `<span class="ob-slot" aria-label="Empty slot ${i + 1}">${i + 1}</span>`;
+        const c = byId.get(id);
+        const inner = c.dataset.img ? `<img src="${esc(c.dataset.img)}" alt="" loading="lazy">` : `<span class="ob-slot__ini">${esc(initials(c.dataset.name))}</span>`;
+        return `<button type="button" class="ob-slot is-filled" data-ob-slot="${i}" aria-label="Remove ${esc(c.dataset.name)} from your combo">${inner}<span class="ob-slot__x">${X_ICON}</span></button>`;
+      }).join('');
+      status.textContent = have === 0 ? `Pick any ${max} products` : left > 0 ? `${have} of ${max} picked. Add ${left} more` : 'Your combo is ready';
+      const price = Number(offer.dataset.price);
+      const worth = picks.reduce((s, id) => s + Number(byId.get(id).dataset.worth || 0), 0);
+      priceEl.textContent = money(price);
+      worthEl.hidden = !(have && worth > price);
+      worthEl.textContent = money(worth);
+      saveEl.hidden = !(full && worth > price);
+      saveEl.textContent = `You save ${money(worth - price)}`;
+      cta.disabled = !full;
+      cta.textContent = full ? 'Add combo to cart' : `Pick ${left} more`;
+      tray.style.setProperty('--ob-p', String(Math.min(1, have / max)));
+      remember();
+    }
+
+    function add(id) {
+      if (picks.length >= n()) {
+        const bigger = offers.find((o) => Number(o.dataset.obOffer) > n());
+        if (bigger) {
+          toast(`Your Any ${n()} combo is full. Switch to Any ${bigger.dataset.obOffer} for ${money(Number(bigger.dataset.price))} to add more.`);
+          bigger.classList.remove('is-nudge');
+          void bigger.offsetWidth;
+          bigger.classList.add('is-nudge');
+        } else toast('Your combo is full. Tap a pick in the tray to swap it.');
+        return;
+      }
+      picks.push(id);
+      paint();
+    }
+    function removeOne(id) {
+      const i = picks.lastIndexOf(id);
+      if (i > -1) { picks.splice(i, 1); paint(); }
+    }
+
+    offers.forEach((o) => o.addEventListener('click', () => {
+      if (o === offer) return;
+      offer = o;
+      if (picks.length > n()) { picks = picks.slice(0, n()); toast(`Kept your first ${n()} picks.`); }
+      const u = new URL(location.href);
+      u.searchParams.set('pick', o.dataset.obOffer);
+      history.replaceState(null, '', u);
+      paint();
+    }));
+    ob.addEventListener('click', (e) => {
+      const card = e.target.closest('[data-ob-item]');
+      if (card && (e.target.closest('[data-ob-add]') || e.target.closest('[data-ob-inc]'))) { add(card.dataset.obItem); return; }
+      if (card && e.target.closest('[data-ob-dec]')) { removeOne(card.dataset.obItem); return; }
+      const slot = e.target.closest('[data-ob-slot]');
+      if (slot) { picks.splice(Number(slot.dataset.obSlot), 1); paint(); }
+    });
+
+    /* category tabs, then product-type chips inside the chosen category */
+    const catBtns = $$('[data-ob-cat]', ob), typesBox = $('[data-ob-types]', ob), none = $('[data-ob-none]', ob);
+    const grid = $('[data-ob-grid]', ob), nav = $('[data-ob-nav]', ob), hdrSec = $('#shopify-section-header');
+    let cat = '', type = '';
+    catBtns.forEach((b) => { if (b.dataset.obCat && !cards.some((c) => c.dataset.cat === b.dataset.obCat)) b.hidden = true; });
+    function filter() {
+      let shown = 0;
+      cards.forEach((c) => {
+        const on = (!cat || c.dataset.cat === cat) && (!type || c.dataset.type === type);
+        c.hidden = !on;
+        if (on) shown++;
+      });
+      none.hidden = shown > 0;
+      catBtns.forEach((b) => { const on = b.dataset.obCat === cat; b.classList.toggle('is-on', on); b.setAttribute('aria-selected', String(on)); });
+      const types = cat ? [...new Map(cards.filter((c) => c.dataset.cat === cat).map((c) => [c.dataset.type, c.dataset.typeLabel])).entries()] : [];
+      typesBox.innerHTML = types.length > 1
+        ? [`<button type="button" class="ob-type${type ? '' : ' is-on'}" data-ob-type="">All</button>`,
+          ...types.map(([h, l]) => `<button type="button" class="ob-type${type === h ? ' is-on' : ''}" data-ob-type="${esc(h)}">${esc(l)}</button>`)].join('')
+        : '';
+    }
+    const navTop = () => (hdrSec ? hdrSec.offsetHeight : 0);
+    const setTop = () => ob.style.setProperty('--ob-top', `${navTop()}px`);
+    /* bring the first products in the chosen category into view, above or below */
+    function toGrid() {
+      const top = grid.getBoundingClientRect().top + scrollY - nav.offsetHeight - navTop() - 6;
+      if (Math.abs(scrollY - top) > 40) scrollTo({ top, behavior: 'smooth' });
+    }
+    catBtns.forEach((b) => b.addEventListener('click', () => { cat = b.dataset.obCat; type = ''; filter(); toGrid(); }));
+    typesBox.addEventListener('click', (e) => {
+      const t = e.target.closest('[data-ob-type]');
+      if (!t) return;
+      type = t.dataset.obType;
+      filter();
+      toGrid();
+    });
+
+    cta.addEventListener('click', async () => {
+      if (picks.length < n()) return;
+      const properties = {};
+      picks.forEach((id, i) => {
+        const c = byId.get(id);
+        properties[`Pick ${i + 1}`] = c.dataset.size ? `${c.dataset.name} (${c.dataset.size})` : c.dataset.name;
+      });
+      properties._combo = `Any ${n()}`;
+      if (await addItems([{ id: Number(offer.dataset.variant), quantity: 1, properties }], cta)) { picks = []; paint(); }
+    });
+
+    setTop();
+    addEventListener('resize', setTop);
+    filter();
+    paint();
   });
 
   /* ---- sticky buy bar ---- */

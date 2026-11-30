@@ -31,7 +31,7 @@ One answer fills every placeholder of the same name.
 - Business days to start a refund (drafted as 3)
 - Cash-on-delivery refunds: bank transfer or UPI only, or store credit as an option
 - Limit for refunding return postage where reverse pickup isn't available (drafted as ₹100)
-- Shipping charge below ₹499, and any extra cash-on-delivery fee
+- Shipping: settled 30 Nov 2026 as ₹150 standard, free from ₹999, no COD fee
 - Whether re-shipping after a failed delivery is charged
 - Whether tracking is also sent on WhatsApp
 - Payment gateway and courier names for the privacy policy

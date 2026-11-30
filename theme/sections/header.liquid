@@ -52,6 +52,9 @@
           </div>
         </div>
       </div>
+      {%- if section.settings.offer_link != blank -%}
+        <a class="nav__link nav__link--offer" href="{{ section.settings.offer_link }}">{{ section.settings.offer_label }}{% if section.settings.offer_badge != blank %}<em>{{ section.settings.offer_badge }}</em>{% endif %}</a>
+      {%- endif -%}
       <a class="nav__link" href="{{ collections['bestsellers'].url }}">Bestsellers</a>
       <a class="nav__link" href="{{ blogs['skin-notes'].url }}">Skin Notes</a>
     </nav>
@@ -68,6 +71,8 @@
     </div>
   </div>
 
+  {%- comment -%} the combo pages have their own category tabs {%- endcomment -%}
+  {%- unless template.suffix == 'offers' or template.suffix == 'combo' -%}
   {%- assign active_cat = collection.handle -%}
   {%- if product -%}{%- assign active_cat = product.metafields.femzou.category.value -%}{%- endif -%}
   <nav class="catbar{% if template.name == 'index' %} catbar--late{% endif %}" data-catbar data-rail aria-label="Browse categories">
@@ -79,7 +84,11 @@
           <a class="catbar__i{% if c.handle == active_cat %} is-on{% endif %}" href="{{ c.url }}"{% if c.handle == active_cat %} aria-current="page"{% endif %} {{ block.shopify_attributes }}>
             {%- assign pic = block.settings.image | default: c.image -%}
           {%- unless pic -%}{%- for p in c.products limit: 20 -%}{%- if p.featured_image -%}{%- assign pic = p.featured_image -%}{%- break -%}{%- endif -%}{%- endfor -%}{%- endunless -%}
-          {%- render 'media-slot', image: pic, label: '', class_name: 'slot--chip', alt_text: '', widths_attr: '64px' -%}
+          {%- if block.settings.icon == 'salon' -%}
+            {%- render 'salon-icon', class_name: 'slot--chip' -%}
+          {%- else -%}
+            {%- render 'media-slot', image: pic, label: '', class_name: 'slot--chip', alt_text: '', widths_attr: '64px' -%}
+          {%- endif -%}
             <span>{{ block.settings.label | default: c.title }}</span>
           </a>
         {%- endfor -%}
@@ -87,6 +96,7 @@
       <button class="catbar__btn catbar__btn--r" type="button" data-rail-next aria-label="More categories" hidden>{% render 'icon', name: 'right' %}</button>
     </div>
   </nav>
+  {%- endunless -%}
 </header>
 
 <aside class="panel panel--nav" data-panel="nav" aria-label="Menu" hidden>
@@ -95,6 +105,9 @@
     <button class="iconbtn" type="button" data-close aria-label="Close menu">{% render 'icon', name: 'close' %}</button>
   </header>
   <div class="panel__body mnav">
+    {%- if section.settings.offer_link != blank -%}
+      <a class="mnav__link mnav__link--offer" href="{{ section.settings.offer_link }}">{{ section.settings.offer_label }}{% if section.settings.offer_badge != blank %}: {{ section.settings.offer_badge }}{% endif %}</a>
+    {%- endif -%}
     {%- for h in cat_handles -%}
       {%- assign c = collections[h] -%}
       <details class="mnav__group">
@@ -126,6 +139,9 @@
   "name": "Header",
   "settings": [
     { "type": "product", "id": "featured_product", "label": "Featured product in the Shop menu" },
+    { "type": "url", "id": "offer_link", "label": "Offer link", "default": "/pages/offers", "info": "Leave empty to hide the offer link" },
+    { "type": "text", "id": "offer_label", "label": "Offer link text", "default": "Combo Offer" },
+    { "type": "text", "id": "offer_badge", "label": "Offer badge", "default": "3 for ₹799" },
     { "type": "text", "id": "featured_label", "label": "Featured product label", "default": "Bestseller" }
   ],
   "max_blocks": 20,
@@ -133,7 +149,10 @@
     { "type": "category", "name": "Sticky category", "settings": [
       { "type": "collection", "id": "collection", "label": "Collection" },
       { "type": "text", "id": "label", "label": "Label" },
-      { "type": "image_picker", "id": "image", "label": "Small image", "info": "200 × 200" }
+      { "type": "image_picker", "id": "image", "label": "Small image", "info": "200 × 200" },
+      { "type": "select", "id": "icon", "label": "Icon instead of image", "default": "none", "options": [
+        { "value": "none", "label": "None" }, { "value": "salon", "label": "Salon professional" }
+      ] }
     ] }
   ],
   "presets": [ { "name": "Header", "blocks": [
@@ -144,7 +163,7 @@
     { "type": "category", "settings": { "collection": "body-hygiene" } },
     { "type": "category", "settings": { "collection": "sun-care" } },
     { "type": "category", "settings": { "collection": "body-lotions" } },
-    { "type": "category", "settings": { "collection": "professional", "label": "Professional" } },
+    { "type": "category", "settings": { "collection": "professional", "label": "Professional", "icon": "salon" } },
     { "type": "category", "settings": { "collection": "dull-tan" } },
     { "type": "category", "settings": { "collection": "acne-oily" } },
     { "type": "category", "settings": { "collection": "dry-skin" } },

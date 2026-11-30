@@ -1,0 +1,125 @@
+{
+  "sections": {
+    "builder": {
+      "type": "offer-builder",
+      "blocks": {
+        "offer_3": {
+          "type": "offer",
+          "settings": {
+            "product": "combo-any-3",
+            "count": 3
+          }
+        },
+        "offer_5": {
+          "type": "offer",
+          "settings": {
+            "product": "combo-any-5",
+            "count": 5,
+            "badge": "Best value"
+          }
+        },
+        "faq_1": {
+          "type": "faq",
+          "settings": {
+            "q": "Can I pick the same product more than once?",
+            "a": "Yes. Pick any product as many times as you like, up to the number in your combo."
+          }
+        },
+        "faq_2": {
+          "type": "faq",
+          "settings": {
+            "q": "Which products can I pick?",
+            "a": "Every product on this page. Salon-size packs (500 ml and 500 gm) are not part of the combo."
+          }
+        },
+        "faq_3": {
+          "type": "faq",
+          "settings": {
+            "q": "How much is delivery?",
+            "a": "Standard delivery is ₹150. Orders of ₹999 or more ship free, so the Any 5 combo always ships free."
+          }
+        },
+        "faq_4": {
+          "type": "faq",
+          "settings": {
+            "q": "Is cash on delivery available?",
+            "a": "Yes. Pay online, or choose cash on delivery at checkout."
+          }
+        },
+        "faq_5": {
+          "type": "faq",
+          "settings": {
+            "q": "Can I order more than one combo?",
+            "a": "Yes. Add a combo to your cart, then build another one."
+          }
+        }
+      },
+      "block_order": [
+        "offer_3",
+        "offer_5",
+        "faq_1",
+        "faq_2",
+        "faq_3",
+        "faq_4",
+        "faq_5"
+      ],
+      "settings": {
+        "eyebrow": "The FemZou Combo",
+        "heading": "Pick your favourites. Pay one price.",
+        "sub": "Mix and match across face, hair and body care. Choose your combo, then pick your products.",
+        "collection": "combo-offer"
+      }
+    },
+    "trust": {
+      "type": "trust-strip",
+      "blocks": {
+        "item_1": {
+          "type": "item",
+          "settings": {
+            "icon": "leaf",
+            "text": "Paraben free"
+          }
+        },
+        "item_2": {
+          "type": "item",
+          "settings": {
+            "icon": "drop",
+            "text": "Sulphate-free cleansers"
+          }
+        },
+        "item_3": {
+          "type": "item",
+          "settings": {
+            "icon": "rabbit",
+            "text": "Cruelty free"
+          }
+        },
+        "item_4": {
+          "type": "item",
+          "settings": {
+            "icon": "flask",
+            "text": "Dermatologically tested"
+          }
+        },
+        "item_5": {
+          "type": "item",
+          "settings": {
+            "icon": "shield",
+            "text": "Made in India"
+          }
+        }
+      },
+      "block_order": [
+        "item_1",
+        "item_2",
+        "item_3",
+        "item_4",
+        "item_5"
+      ]
+    }
+  },
+  "order": [
+    "builder",
+    "trust"
+  ]
+}

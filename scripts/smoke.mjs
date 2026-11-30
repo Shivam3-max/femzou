@@ -24,7 +24,7 @@ async function get(p, status = 200) {
   check(`${p} HTTP`, r.status, status);
   return r.text();
 }
-function chrome(html, where) {
+function chrome(html, where, { catbar = 1 } = {}) {
   check(`${where} no render error`, count(html, /Render error/g), 0);
   /* theme.js sits in <head> and must not run before the body exists (live store bug, 26 Nov 2026) */
   check(`${where} theme.js deferred`, count(html, /<script src="[^"]*theme\.js[^"]*" defer><\/script>/g), 1);
@@ -32,12 +32,13 @@ function chrome(html, where) {
   check(`${where} no raw liquid`, count(html, /\{%|\{\{ /g), 0);
   check(`${where} no missing section`, count(html, /section .+ missing/g), 0);
   check(`${where} no NaN/undefined`, count(html, />[^<]*(NaN|undefined|\[object Object\])[^<]*</g), 0);
-  check(`${where} announcement`, count(html, /class="ann__msg/g), 2);
+  check(`${where} announcement`, count(html, /class="ann__msg/g), 3);
+  check(`${where} combo link in header`, count(html, /class="nav__link nav__link--offer"/g), 1);
   check(`${where} header`, count(html, /class="hdr"/g), 1);
   check(`${where} mega columns`, count(html, /class="mega__col/g), 4);
   check(`${where} concern links`, count(html, /class="mega__concern"/g), 6);
-  check(`${where} sticky category bar`, count(html, /data-catbar/g), 1);
-  check(`${where} sticky category items`, count(html, /class="catbar__i/g), 13);
+  check(`${where} sticky category bar`, count(html, /data-catbar/g), catbar);
+  check(`${where} sticky category items`, count(html, /class="catbar__i/g), catbar ? 13 : 0);
   check(`${where} footer`, count(html, /class="ftr"/g), 1);
   check(`${where} no old serif`, count(html, /Bodoni/g), 0);
   check(`${where} cart drawer`, count(html, /data-panel="cart"/g), 1);
@@ -69,7 +70,10 @@ const run = async () => {
   check('home statement rule', count(home, /class="statement__rule"/g), 1);
   check('home spotlights', count(home, /class="sec spot/g), 2);
   check('home spotlight photos', count(home, /data-spot-src="\/media\//g), gte(8));
-  check('home splits (Professional hidden until photos)', count(home, /class="split__h"/g), 1);
+  check('home splits (Professional + OceanDerMX)', count(home, /class="split__h"/g), 2);
+  check('home combo strip', count(home, /class="combo-home__card"/g), 2);
+  check('home combo strip links', count(home, /href="\/pages\/offers\?pick=[35]"/g), 2);
+  check('home Professional circle has the salon icon', count(home, /class="circle"[^>]*>\s*<div class="slot slot--icon slot--circle"/g), 1);
   check('home spotlight is Glutathione', count(home, /class="spot__h">Glutathione Foaming Facewash</g), 1);
   check('home routine steps use photographed products', count(home, /class="rstep"[\s\S]{0,400}?<img /g), 3);
   check('home articles', count(home, /class="art"/g), 3);
@@ -77,6 +81,9 @@ const run = async () => {
   check('home cards', count(home, /class="pc[ "]/g), gte(24));
   check('home has no size-label placeholders', count(home, /class="ph__l"/g), 0);
   check('home empty promo banners hidden', count(home, /class="wrap duo"/g), 0);
+
+  /* selling price = MRP - 30%, ending in 9 */
+  for (const p of CAT.products) check(`${p.handle} price rule`, p.price === CAT.sellingPrice(p.mrp) && p.price % 10 === 9 && p.price < p.mrp, true);
 
   for (const p of CAT.products) {
     const html = await get(`/products/${p.handle}`);
@@ -102,9 +109,10 @@ const run = async () => {
     check(`${w} sticky bar`, count(html, /data-stickybuy/g), 1);
     check(`${w} related cards`, count(html, /class="rail__item"/g), gte(1));
     check(`${w} price`, html.includes(`₹${p.price.toLocaleString('en-IN')}`), true);
+    check(`${w} combo strip`, count(html, /class="combo-strip"/g), p.combo ? 1 : 0);
   }
 
-  const collections = ['all', 'face-care', 'hair-care', 'body-hygiene', 'professional', 'bestsellers', 'body-lotions', ...CAT.concerns.map((c) => c.handle)];
+  const collections = ['all', 'face-care', 'hair-care', 'body-hygiene', 'professional', 'bestsellers', 'body-lotions', 'combo-offer', ...CAT.concerns.map((c) => c.handle)];
   for (const h of collections) {
     const html = await get(`/collections/${h}`);
     chrome(html, h);
@@ -112,7 +120,30 @@ const run = async () => {
     check(`${h} sort`, count(html, /data-sort/g), 1);
     check(`${h} category tabs`, count(html, /class="coll__cat[ "]/g), 5);
   }
-  check('all has every product', count(await get('/collections/all'), /class="pc[ "]/g), CAT.products.length);
+  const all = await get('/collections/all');
+  check('all has every product', count(all, /class="pc[ "]/g), CAT.products.length);
+  check('all hides the combo products', count(all, /href="\/products\/combo-any-/g), 0);
+  check('all count excludes combos', all.includes(`data-filter-count>${CAT.products.length}<`), true);
+  const pro = await get('/collections/professional');
+  check('professional holds the salon packs and dandruff range', count(pro, /class="pc[ "]/g), CAT.products.filter((p) => p.pro).length);
+  check('professional has 9 products', CAT.products.filter((p) => p.pro).length, 9);
+
+  /* combo builder: /pages/offers and each combo's own page */
+  const eligible = CAT.products.filter((p) => p.combo);
+  for (const u of ['/pages/offers', '/products/combo-any-3', '/products/combo-any-5']) {
+    const html = await get(u);
+    chrome(html, u, { catbar: 0 });
+    check(`${u} offer cards`, count(html, /class="ob-offer"/g), 2);
+    check(`${u} pickable products`, count(html, /data-ob-item="/g), eligible.length);
+    check(`${u} no salon packs`, ['de-tan-face-pack', 'hair-mask', 'conditioning-shampoo', 'sulphate-free-shampoo'].every((h) => !html.includes(`data-quickview="/products/${h}"`)), true);
+    check(`${u} category tabs`, count(html, /data-ob-cat="/g), 4);
+    check(`${u} tray`, count(html, /data-ob-tray/g), 1);
+    const faq = html.slice(html.indexOf('class="ob__faq"'), html.indexOf('data-ob-tray'));
+    check(`${u} questions`, count(faq, /<details/g), 5);
+  }
+  check('combo-any-5 page preselects its offer', (await get('/products/combo-any-5')).includes('data-ob-preselect="900101"'), true);
+  /* tag combo-offer makes the eligible products findable by "combo"; the combo products themselves stay out */
+  check('combo products are not in search', count(await get('/search?q=combo'), /href="\/products\/combo-any-/g), 0);
 
   for (const p of ['/pages/about', '/pages/contact', '/pages/faq', '/pages/shipping-policy', '/pages/refund-policy', '/blogs/skin-notes', `/blogs/skin-notes/${CAT.articles[0].handle}`, '/cart', '/search', '/search?q=keratin']) {
     chrome(await get(p), p);
@@ -133,6 +164,16 @@ const run = async () => {
   check('cart total', c1.total_price, CAT.products[0].price * 200);
   const c2 = await j('/cart/change.js', { line: 1, quantity: 0 });
   check('cart change', c2.item_count, 0);
+  /* a combo goes in as one line; different picks make separate lines, as in Shopify */
+  const pickA = { 'Pick 1': 'Rose Mist (100 ml)', 'Pick 2': 'Aloe Vera Gel (100 gm)', 'Pick 3': 'Cold Cream (50 gm)', _combo: 'Any 3' };
+  const pickB = { ...pickA, 'Pick 3': 'Onion Hair Oil (100 ml)' };
+  await j('/cart/add.js', { items: [{ id: 900001, quantity: 1, properties: pickA }] });
+  await j('/cart/add.js', { items: [{ id: 900001, quantity: 1, properties: pickB }] });
+  const c3 = await j('/cart/add.js', { items: [{ id: 900001, quantity: 1, properties: pickA }] }) && await (await fetch(`${BASE}/cart.js`)).json();
+  check('combo lines split by picks', c3.items.length, 2);
+  check('combo same picks stack', c3.items.find((i) => i.properties['Pick 3'] === 'Cold Cream (50 gm)').quantity, 2);
+  check('combo price', c3.total_price, 3 * 79900);
+  await fetch(`${BASE}/cart/clear.js`, { method: 'POST' });
   const sug = await (await fetch(`${BASE}/search/suggest.json?q=vitamin`)).json();
   check('predictive products', sug.resources.results.products.length, gte(2));
 

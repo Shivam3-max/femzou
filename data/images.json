@@ -658,5 +658,143 @@
       "file": "12.jpg",
       "alt": "Naturally Sourced Cold Cream Label"
     }
+  ],
+  "herbal-toothpaste": [
+    {
+      "file": "01.jpg",
+      "alt": "FemZou Herbal Toothpaste Tube"
+    },
+    {
+      "file": "02.jpg",
+      "alt": "FemZou Herbal Toothpaste Benefits"
+    },
+    {
+      "file": "03.jpg",
+      "alt": "FemZou Herbal Toothpaste Benefits"
+    },
+    {
+      "file": "04.jpg",
+      "alt": "Power of Natural Ingredients"
+    },
+    {
+      "file": "05.jpg",
+      "alt": "FemZou Herbal Toothpaste Healthy Smile Poster"
+    },
+    {
+      "file": "06.jpg",
+      "alt": "FemZou Herbal Toothpaste: How to Use"
+    },
+    {
+      "file": "07.jpg",
+      "alt": "White Toothpaste Tube Back Label"
+    }
+  ],
+  "advance-hair-growth-serum": [
+    {
+      "file": "01.jpg",
+      "alt": "FemZou Hair Growth Serum Bottle"
+    },
+    {
+      "file": "02.jpg",
+      "alt": "FemZou Hair Growth Serum Infographic"
+    },
+    {
+      "file": "03.jpg",
+      "alt": "FemZou Hair Serum Key Benefits"
+    },
+    {
+      "file": "04.jpg",
+      "alt": "Hair Growth Serum: How to Use"
+    },
+    {
+      "file": "05.jpg",
+      "alt": "Hair Serum Guide: Scalp Concerns"
+    },
+    {
+      "file": "06.jpg",
+      "alt": "White Spray Bottle with Instructional Label"
+    }
+  ],
+  "dandruff-control-shampoo": [
+    {
+      "file": "01.jpg",
+      "alt": "FemZou Dandruff Control Shampoo Bottle"
+    },
+    {
+      "file": "02.jpg",
+      "alt": "FemZou Dandruff Control Spa Display"
+    },
+    {
+      "file": "03.jpg",
+      "alt": "FemZou Dandruff Control Shampoo Ad"
+    },
+    {
+      "file": "04.jpg",
+      "alt": "FemZou Anti-Dandruff Shampoo Advertisement"
+    },
+    {
+      "file": "05.jpg",
+      "alt": "FemZou 3X Action Shampoo Poster"
+    },
+    {
+      "file": "06.jpg",
+      "alt": "FemZou Shampoo: Clean, Stronger, Shinier Hair-2"
+    },
+    {
+      "file": "07.jpg",
+      "alt": "Matte Black Flip-Cap Bottle Product Shot"
+    },
+    {
+      "file": "08.jpg",
+      "alt": "Back-Label Black Cleansing Shampoo Bottle"
+    }
+  ],
+  "dandruff-control-hair-mask": [
+    {
+      "file": "01.jpg",
+      "alt": "FemZou Dandruff Control Hair Mask"
+    },
+    {
+      "file": "02.jpg",
+      "alt": "FemZou Dandruff Control Hair Mask"
+    },
+    {
+      "file": "03.jpg",
+      "alt": "FemZou Salon Smooth Hair Mask Ad"
+    },
+    {
+      "file": "04.jpg",
+      "alt": "Before and After Hair Transformation"
+    },
+    {
+      "file": "05.jpg",
+      "alt": "Black Hair Mask Jar Product Shot"
+    }
+  ],
+  "dandruff-control-scalp-serum": [
+    {
+      "file": "01.jpg",
+      "alt": "FemZou Dandruff Control Scalp Serum Bottle"
+    },
+    {
+      "file": "02.jpg",
+      "alt": "FemZou Scalp Serum Advertisement"
+    },
+    {
+      "file": "03.jpg",
+      "alt": "Key Ingredients: Scalp Serum Formula"
+    },
+    {
+      "file": "04.jpg",
+      "alt": "FemZou Scalp Serum Promise"
+    },
+    {
+      "file": "05.jpg",
+      "alt": "Black Spray Bottle Ingredients Label"
+    },
+    {
+      "file": "06.jpg",
+      "alt": "Black Spray Bottle with Product Label"
+    }
   ]
 }

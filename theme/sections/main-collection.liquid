@@ -34,16 +34,19 @@
     </label>
   </div>
 
-  <p class="coll__count"><span data-filter-count>{{ collection.products_count }}</span> products</p>
+  {%- comment -%} combo products (tag: combo) live on the combo page, not in grids {%- endcomment -%}
+  {%- assign combo_n = 0 -%}
+  {%- for p in collection.products -%}{%- if p.tags contains 'combo' -%}{%- assign combo_n = combo_n | plus: 1 -%}{%- endif -%}{%- endfor -%}
+  <p class="coll__count"><span data-filter-count>{{ collection.products_count | minus: combo_n }}</span> products</p>
 
   <div class="grid" data-filter-grid>
     {%- comment -%} Until the shopper picks a sort, products that have photos lead; a chosen sort is kept as is. {%- endcomment -%}
     {%- assign sort_now = collection.sort_by | default: 'manual' -%}
     {%- if sort_now == 'manual' or sort_now == blank -%}
-      {%- for p in collection.products -%}{%- if p.featured_image -%}{%- render 'product-card', card_product: p -%}{%- endif -%}{%- endfor -%}
-      {%- for p in collection.products -%}{%- unless p.featured_image -%}{%- render 'product-card', card_product: p -%}{%- endunless -%}{%- endfor -%}
+      {%- for p in collection.products -%}{%- if p.tags contains 'combo' -%}{%- continue -%}{%- endif -%}{%- if p.featured_image -%}{%- render 'product-card', card_product: p -%}{%- endif -%}{%- endfor -%}
+      {%- for p in collection.products -%}{%- if p.tags contains 'combo' -%}{%- continue -%}{%- endif -%}{%- unless p.featured_image -%}{%- render 'product-card', card_product: p -%}{%- endunless -%}{%- endfor -%}
     {%- else -%}
-      {%- for p in collection.products -%}{%- render 'product-card', card_product: p -%}{%- endfor -%}
+      {%- for p in collection.products -%}{%- if p.tags contains 'combo' -%}{%- continue -%}{%- endif -%}{%- render 'product-card', card_product: p -%}{%- endfor -%}
     {%- endif -%}
   </div>
   <p class="empty" data-filter-empty hidden>No products of this type in this collection.</p>

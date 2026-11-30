@@ -100,6 +100,13 @@
       <li>{% render 'icon', name: 'check' %}{{ settings.dispatch_line }}</li>
     </ul>
 
+    {%- if product.tags contains 'combo-offer' and section.settings.combo_link != blank -%}
+      <div class="combo-strip">
+        <div><strong>{{ section.settings.combo_title }}</strong><span>{{ section.settings.combo_text }}</span></div>
+        <a class="textlink" href="{{ section.settings.combo_link }}">Build a combo</a>
+      </div>
+    {%- endif -%}
+
     <div class="box">
       {%- if fz.helps_with.value -%}
         <h2 class="box__h">Helps with</h2>
@@ -173,7 +180,11 @@
 {
   "name": "Product",
   "settings": [
-    { "type": "range", "id": "gallery_placeholders", "label": "Empty image slots before photos are uploaded", "min": 1, "max": 8, "step": 1, "default": 5 }
+    { "type": "range", "id": "gallery_placeholders", "label": "Empty image slots before photos are uploaded", "min": 1, "max": 8, "step": 1, "default": 5 },
+    { "type": "header", "content": "Combo offer" },
+    { "type": "url", "id": "combo_link", "label": "Combo page", "default": "/pages/offers", "info": "Shown on products tagged combo-offer. Leave empty to hide." },
+    { "type": "text", "id": "combo_title", "label": "Title", "default": "Part of the combo offer" },
+    { "type": "text", "id": "combo_text", "label": "Text", "default": "Any 3 for ₹799 or any 5 for ₹999. Mix and match." }
   ]
 }
 {% endschema %}

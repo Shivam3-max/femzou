@@ -73,7 +73,8 @@
           "type": "cat",
           "settings": {
             "collection": "professional",
-            "label": "Professional"
+            "label": "Professional",
+            "icon": "salon"
           }
         }
       },
@@ -200,11 +201,11 @@
         "image_label": "FemZou Professional image",
         "eyebrow": "FemZou Professional",
         "heading": "Salon-strength care, for the chair and for home.",
-        "text": "Our professional line pairs keratin, rosemary oil and argan oil for hair that looks smoother, stronger and shinier.",
+        "text": "Salon-size packs and the new Dandruff Control range: a shampoo, hair mask and leave-on scalp serum for a calm, flake-free scalp.",
         "button": "Explore Professional",
-        "link": "/collections/professional"
-      },
-      "disabled": true
+        "link": "/collections/professional",
+        "product": "dandruff-control-shampoo"
+      }
     },
     "ingredients": {
       "type": "ingredient-row",
@@ -363,11 +364,41 @@
     },
     "recent": {
       "type": "recently-viewed"
+    },
+    "combo": {
+      "type": "combo-home",
+      "blocks": {
+        "offer_3": {
+          "type": "offer",
+          "settings": {
+            "product": "combo-any-3",
+            "count": 3
+          }
+        },
+        "offer_5": {
+          "type": "offer",
+          "settings": {
+            "product": "combo-any-5",
+            "count": 5
+          }
+        }
+      },
+      "block_order": [
+        "offer_3",
+        "offer_5"
+      ],
+      "settings": {
+        "eyebrow": "Combo offer",
+        "heading": "Mix any 3 for ₹799. Any 5 for ₹999.",
+        "text": "Pick across face, hair and body care. Any 5 ships free.",
+        "link": "/pages/offers"
+      }
     }
   },
   "order": [
     "hero",
     "circles",
+    "combo",
     "statement",
     "tabs",
     "spot1",

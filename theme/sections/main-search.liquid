@@ -11,7 +11,7 @@
   </header>
   {%- if search.performed and search.results_count > 0 -%}
     <div class="grid">
-      {%- for item in search.results -%}{%- if item.url contains '/products/' -%}{%- render 'product-card', card_product: item -%}{%- endif -%}{%- endfor -%}
+      {%- for item in search.results -%}{%- if item.url contains '/products/' -%}{%- unless item.tags contains 'combo' -%}{%- render 'product-card', card_product: item -%}{%- endunless -%}{%- endif -%}{%- endfor -%}
     </div>
   {%- elsif search.performed -%}
     <div class="empty"><p>Nothing matched that search.</p><a class="btn" href="{{ routes.all_products_collection_url }}">Shop all products</a></div>

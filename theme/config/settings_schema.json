@@ -67,7 +67,14 @@
         "type": "number",
         "id": "free_shipping_rupees",
         "label": "Free shipping above (₹)",
-        "default": 499
+        "default": 999
+      },
+      {
+        "type": "number",
+        "id": "shipping_fee_rupees",
+        "label": "Standard delivery charge (₹)",
+        "info": "Shown on the combo page. The real charge is set in Shopify under Settings, Shipping.",
+        "default": 150
       },
       {
         "type": "checkbox",

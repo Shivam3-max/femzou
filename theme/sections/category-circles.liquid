@@ -6,7 +6,11 @@
         <a class="circle" href="{{ c.url }}" {{ block.shopify_attributes }}>
           {%- assign pic = block.settings.image | default: c.image -%}
           {%- unless pic -%}{%- for p in c.products limit: 30 -%}{%- if p.featured_image -%}{%- assign pic = p.featured_image -%}{%- break -%}{%- endif -%}{%- endfor -%}{%- endunless -%}
-          {%- render 'media-slot', image: pic, label: '', class_name: 'slot--circle', alt_text: c.title, widths_attr: '160px' -%}
+          {%- if block.settings.icon == 'salon' -%}
+            {%- render 'salon-icon', class_name: 'slot--circle' -%}
+          {%- else -%}
+            {%- render 'media-slot', image: pic, label: '', class_name: 'slot--circle', alt_text: c.title, widths_attr: '160px' -%}
+          {%- endif -%}
           <span>{{ block.settings.label | default: c.title }}</span>
         </a>
       {%- endfor -%}
@@ -22,7 +26,10 @@
     { "type": "cat", "name": "Category", "settings": [
       { "type": "collection", "id": "collection", "label": "Collection" },
       { "type": "text", "id": "label", "label": "Label" },
-      { "type": "image_picker", "id": "image", "label": "Image", "info": "500 × 500" }
+      { "type": "image_picker", "id": "image", "label": "Image", "info": "500 × 500" },
+      { "type": "select", "id": "icon", "label": "Icon instead of image", "default": "none", "options": [
+        { "value": "none", "label": "None" }, { "value": "salon", "label": "Salon professional" }
+      ] }
     ] }
   ],
   "presets": [ { "name": "Category circles", "blocks": [
@@ -31,7 +38,7 @@
     { "type": "cat", "settings": { "collection": "body-hygiene" } },
     { "type": "cat", "settings": { "collection": "sun-care", "label": "Sun Care" } },
     { "type": "cat", "settings": { "collection": "body-lotions", "label": "Body Lotions" } },
-    { "type": "cat", "settings": { "collection": "professional", "label": "Professional" } }
+    { "type": "cat", "settings": { "collection": "professional", "label": "Professional", "icon": "salon" } }
   ] } ]
 }
 {% endschema %}

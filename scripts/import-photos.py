@@ -15,6 +15,30 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # gallery order per product; first image is the card and listing image
 GALLERY = {
+    # seventh zip, 30 Nov 2026
+    "herbal-toothpaste": [
+        "FEMZOU Herbal Toothpaste Tube", "FEMZOU Herbal Toothpaste Benefits (1)", "FEMZOU Herbal Toothpaste Benefits",
+        "Power of Natural Ingredients", "FEMZOU Herbal Toothpaste Healthy Smile Poster",
+        "FEMZOU Herbal Toothpaste_ How to Use", "White Toothpaste Tube Back Label",
+    ],
+    "advance-hair-growth-serum": [
+        "FemZou Hair Growth Serum Bottle", "FemZou Hair Growth Serum Infographic", "FemZou Hair Serum Key Benefits",
+        "Hair Growth Serum_ How to Use", "Hair Serum Guide_ Scalp Concerns", "White Spray Bottle with Instructional Label",
+    ],
+    "dandruff-control-shampoo": [
+        "FEMZOU Dandruff Control Shampoo Bottle", "FEMZOU Dandruff Control Spa Display", "FEMZOU Dandruff Control Shampoo Ad",
+        "FEMZOU Anti-Dandruff Shampoo Advertisement", "FemZou 3X Action Shampoo Poster",
+        "FEMZOU Shampoo_ Clean, Stronger, Shinier Hair-2", "Matte Black Flip-Cap Bottle Product Shot",
+        "Back-Label Black Cleansing Shampoo Bottle",
+    ],
+    "dandruff-control-hair-mask": [
+        "FEMZOU Dandruff Control Hair Mask", "FEMZOU Dandruff Control Hair Mask (1)", "FemZou Salon Smooth Hair Mask Ad",
+        "Before and After Hair Transformation (1)", "Black Hair Mask Jar Product Shot",
+    ],
+    "dandruff-control-scalp-serum": [
+        "Femzou Dandruff Control Scalp Serum Bottle", "FemZou Scalp Serum Advertisement", "Key Ingredients_ Scalp Serum Formula",
+        "FemZou Scalp Serum Promise", "Black Spray Bottle Ingredients Label", "Black Spray Bottle with Product Label",
+    ],
     "hydrarevive-moisture-restore-lotion": [
         "FemZou Hydrarevive Lotion on White Spa Surface", "FemZou HydrareVive Moisture Restore Lotion",
         "FEMZOU HydrareVive Hydration Benefits", "Before & After Hydration Glow",
@@ -143,6 +167,14 @@ SKIPPED = {
     "Aloe, Almond, and Shea Ingredients": "shows almond oil and shea butter for the aloe gel; no label confirms them",
     "FemZou Cold Cream_ How to Use": "near-duplicate of the cold cream usage guide",
     "Femzou Cold Cream Safety Promise (1)": "near-duplicate of the cold cream safety promise",
+    "FEMZOU Anti-Dandruff Shampoo Infographic": "names ginger and tea tree, which are not on the shampoo label",
+    "Luxurious FemZou Dandruff Control Shampoo Ad": "names tea tree extract, which is not on the shampoo label",
+    "Luxurious FemZou Dandruff Control Shampoo Ad-1": "duplicate, and names tea tree extract",
+    "Premium Zinc & Menthol Scalp Care": "names zinc and menthol, which are not on the shampoo label",
+    "FemZou Dandruff Control Shampoo Ad (1)": "claims up to 100% visible dandruff removed",
+    "How to Use Scalp Serum": "says to wash out after 20 minutes to 2 hours; the label says leave on, do not rinse",
+    "FemZou Hair Growth Serum Infographic (1)": "duplicate",
+    "White Spray Bottle with Instructional Label (1)": "duplicate",
 }
 
 
@@ -159,8 +191,14 @@ def main(folders):
             for f in files:
                 if f.lower().endswith(".png"):
                     found[f[:-4]] = os.path.join(dirpath, f)
-    out = {}
+    # merge: a product whose photos are not in these folders keeps its gallery
+    images_json = os.path.join(ROOT, "data", "images.json")
+    out = json.load(open(images_json)) if os.path.exists(images_json) else {}
     for handle, names in GALLERY.items():
+        if not all(n in found for n in names):
+            if handle not in out:
+                print("  missing photos for", handle, [n for n in names if n not in found])
+            continue
         dest = os.path.join(ROOT, "catalog", "images", handle)
         os.makedirs(dest, exist_ok=True)
         out[handle] = []
