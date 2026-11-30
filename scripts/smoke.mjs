@@ -52,7 +52,24 @@ function chrome(html, where, { catbar = 1 } = {}) {
   check(`${where} no invented reviews`, count(html, /Emily Watson|Daniel Brooks|Sarah Bennett/g), 0);
 }
 
+/* Shopify rejects a whole section (and every page using it) when a url setting
+   defaults to anything but /collections or /collections/all; the harness would not */
+function lintSchemas() {
+  const dir = new URL('../theme/sections/', import.meta.url);
+  for (const f of fs.readdirSync(dir)) {
+    const src = fs.readFileSync(new URL(f, dir), 'utf8');
+    const m = src.match(/\{%-?\s*schema\s*-?%\}([\s\S]*?)\{%-?\s*endschema\s*-?%\}/);
+    if (!m) continue;
+    let schema;
+    try { schema = JSON.parse(m[1]); } catch (e) { check(`${f} schema JSON`, e.message, 'valid'); continue; }
+    const all = [...(schema.settings || []), ...(schema.blocks || []).flatMap((b) => b.settings || [])];
+    for (const st of all) if (st.type === 'url' && st.default !== undefined) check(`${f} url default ${st.id}`, ['/collections', '/collections/all'].includes(st.default), true);
+    check(`${f} schema parses`, true, true);
+  }
+}
+
 const run = async () => {
+  lintSchemas();
   const home = await get('/');
   chrome(home, 'home');
   check('home hero banners', count(home, /class="hero__slide"/g), 3);

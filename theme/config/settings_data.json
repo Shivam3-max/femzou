@@ -54,7 +54,10 @@
         "type": "header",
         "settings": {
           "featured_product": "onion-hair-oil",
-          "featured_label": "Bestseller"
+          "featured_label": "Bestseller",
+          "offer_link": "/pages/offers",
+          "offer_label": "Combo Offer",
+          "offer_badge": "3 for ₹799"
         },
         "blocks": {
           "category_1": {
