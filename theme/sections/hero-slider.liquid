@@ -6,16 +6,17 @@
 {%- assign has_desktop = false -%}
 {%- for block in section.blocks -%}{%- if block.settings.image != blank -%}{%- assign has_desktop = true -%}{%- endif -%}{%- endfor -%}
 <section class="hero{% unless has_desktop %} hero--cards{% endunless %}" data-hero aria-roledescription="carousel" aria-label="{{ section.settings.label | escape }}">
+  {%- if template.name == 'index' -%}<h1 class="sr-only">FemZou skin, hair and body care</h1>{%- endif -%}
   <div class="hero__frame">
     <div class="hero__track" data-hero-track>
       {%- for block in section.blocks -%}
         <a class="hero__slide" href="{{ block.settings.link | default: routes.all_products_collection_url }}" {{ block.shopify_attributes }}>
           {%- capture lbl -%}Hero banner {{ forloop.index }}{%- endcapture -%}
           {%- if has_desktop -%}
-            {%- render 'media-slot', image: block.settings.image, label: lbl, spec: 'Desktop 1920 × 640', class_name: 'slot--hero slot--desk', alt_text: block.settings.alt, widths_attr: '100vw' -%}
+            {%- render 'media-slot', image: block.settings.image, label: lbl, spec: 'Desktop 1920 × 640', class_name: 'slot--hero slot--desk', alt_text: block.settings.alt, widths_attr: '100vw', eager: forloop.first -%}
           {%- endif -%}
           {%- assign phone_img = block.settings.image_mobile | default: block.settings.image -%}
-          {%- render 'media-slot', image: phone_img, label: lbl, spec: 'Phone 1350 × 1650', class_name: 'slot--hero slot--phone', alt_text: block.settings.alt, widths_attr: '(min-width: 760px) 33vw, 100vw' -%}
+          {%- render 'media-slot', image: phone_img, label: lbl, spec: 'Phone 1350 × 1650', class_name: 'slot--hero slot--phone', alt_text: block.settings.alt, widths_attr: '(min-width: 760px) 33vw, 100vw', eager: forloop.first -%}
         </a>
       {%- endfor -%}
     </div>

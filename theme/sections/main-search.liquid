@@ -10,9 +10,14 @@
     {%- if search.performed -%}<p class="coll__count">{{ search.results_count }} results for “{{ search.terms | escape }}”</p>{%- endif -%}
   </header>
   {%- if search.performed and search.results_count > 0 -%}
+    {%- paginate search.results by 48 -%}
     <div class="grid">
       {%- for item in search.results -%}{%- if item.url contains '/products/' -%}{%- unless item.tags contains 'combo' -%}{%- render 'product-card', card_product: item -%}{%- endunless -%}{%- endif -%}{%- endfor -%}
     </div>
+    {%- if paginate.pages > 1 -%}
+      <nav class="pager" aria-label="Pages">{{ paginate | default_pagination }}</nav>
+    {%- endif -%}
+    {%- endpaginate -%}
   {%- elsif search.performed -%}
     <div class="empty"><p>Nothing matched that search.</p><a class="btn" href="{{ routes.all_products_collection_url }}">Shop all products</a></div>
   {%- endif -%}
