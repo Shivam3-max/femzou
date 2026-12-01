@@ -2,7 +2,7 @@
   "current": {
     "logo_width": 132,
     "product_image_ratio": "1 / 1",
-    "free_shipping_rupees": 999,
+    "free_shipping_rupees": 799,
     "shipping_fee_rupees": 150,
     "cod_available": true,
     "dispatch_line": "Dispatched in 1 to 3 business days",
@@ -34,7 +34,7 @@
           "message_3": {
             "type": "message",
             "settings": {
-              "text": "Free delivery above ₹999. Cash on delivery available."
+              "text": "Free delivery above ₹799. Cash on delivery available."
             }
           },
           "message_2": {

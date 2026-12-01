@@ -2,7 +2,7 @@
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const FZ = window.FZ || { routes: {}, freeShip: 99900 };
+  const FZ = window.FZ || { routes: {}, freeShip: 79900 };
   const money = (p) => `₹${Math.round(p / 100).toLocaleString('en-IN')}`;
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const PH = '<div class="ph"><svg class="ph__i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.500" width="18" height="15" rx="1.500"/><circle cx="8.500" cy="9.500" r="1.600"/><path d="m3.500 17 5-4.600 3.400 3 3-2.500 5.600 4.600"/></svg></div>';
@@ -494,8 +494,10 @@
     return true;
   }
   async function changeLine(line, quantity) {
-    const r = await fetch(FZ.routes.change || '/cart/change.js', { method: 'POST', headers, body: JSON.stringify({ line, quantity }) });
-    paint(await r.json());
+    await fetch(FZ.routes.change || '/cart/change.js', { method: 'POST', headers, body: JSON.stringify({ line, quantity }) });
+    /* repaint from /cart.js: change.js reports total_price with the delivery
+       estimate added, which made the subtotal read ₹150 too high */
+    await refresh();
   }
 
   document.addEventListener('click', (e) => {

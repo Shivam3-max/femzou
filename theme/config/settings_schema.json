@@ -67,7 +67,7 @@
         "type": "number",
         "id": "free_shipping_rupees",
         "label": "Free shipping above (₹)",
-        "default": 999
+        "default": 799
       },
       {
         "type": "number",

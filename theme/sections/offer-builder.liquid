@@ -11,7 +11,7 @@
 {%- endcomment -%}
 {%- assign pool = section.settings.collection -%}
 {%- assign fee = settings.shipping_fee_rupees | default: 150 -%}
-{%- assign free_from = settings.free_shipping_rupees | default: 999 -%}
+{%- assign free_from = settings.free_shipping_rupees | default: 799 -%}
 {%- assign cat_handles = 'face-care,hair-care,body-hygiene' | split: ',' -%}
 
 <section class="ob" data-ob data-ob-fee="{{ fee | times: 100 }}" data-ob-free="{{ free_from | times: 100 }}"{% if product and product.tags contains 'combo' %} data-ob-preselect="{{ product.selected_or_first_available_variant.id }}"{% endif %}>
