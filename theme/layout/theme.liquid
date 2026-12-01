@@ -8,7 +8,7 @@
   {%- assign full_title = shop.name -%}
   {%- if page_title -%}{%- assign full_title = page_title | append: ' | ' | append: shop.name -%}{%- endif -%}
   <title>{{ full_title }}</title>
-  {%- if page_description -%}<meta name="description" content="{{ page_description | escape }}">{%- endif -%}
+  {% render 'seo-meta' %}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">

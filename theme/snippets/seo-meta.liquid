@@ -1,0 +1,146 @@
+{%- comment -%}
+  Head tags for search engines and link previews:
+  - meta description, falling back to the store description, then a default
+  - Open Graph / Twitter tags so shared links show a title, text and image
+  - JSON-LD structured data: Product on product pages, Article on blog posts,
+    Organization + WebSite (with site search) on the home page
+  Rendered once from layout/theme.liquid.
+{%- endcomment -%}
+{%- liquid
+  assign free_from = settings.free_shipping_rupees | default: 799
+  capture default_desc
+    echo 'FemZou skin, hair and body care: paraben-free, cruelty-free formulas made in India. Free delivery on orders of ₹'
+    echo free_from
+    echo ' or more, cash on delivery available.'
+  endcapture
+  assign seo_desc = page_description | default: shop.description | default: default_desc | strip_html | strip_newlines | strip | truncate: 300
+
+  assign seo_title = page_title | default: shop.name
+  if template.name == 'index'
+    assign seo_title = shop.name | append: ': skin, hair and body care'
+  endif
+
+  assign og_type = 'website'
+  if template.name == 'product'
+    assign og_type = 'product'
+  elsif template.name == 'article'
+    assign og_type = 'article'
+  endif
+
+  if page_image
+    assign og_image = page_image | image_url: width: 1200
+    assign og_w = 1200
+    assign og_h = page_image.height | times: 1200 | divided_by: page_image.width
+  else
+    assign og_image = 'femzou-banner-mobile-1.jpg' | file_url
+    assign og_w = ''
+    assign og_h = ''
+  endif
+-%}
+<meta name="description" content="{{ seo_desc | escape }}">
+<meta property="og:site_name" content="{{ shop.name | escape }}">
+<meta property="og:url" content="{{ canonical_url }}">
+<meta property="og:title" content="{{ seo_title | escape }}">
+<meta property="og:type" content="{{ og_type }}">
+<meta property="og:description" content="{{ seo_desc | escape }}">
+<meta property="og:image" content="https:{{ og_image | remove_first: 'https:' }}">
+<meta property="og:image:secure_url" content="https:{{ og_image | remove_first: 'https:' }}">
+{%- if og_w != '' -%}
+<meta property="og:image:width" content="{{ og_w }}">
+<meta property="og:image:height" content="{{ og_h }}">
+{%- endif -%}
+{%- if template.name == 'product' -%}
+<meta property="og:price:amount" content="{{ product.price | divided_by: 100.0 }}">
+<meta property="og:price:currency" content="{{ cart.currency.iso_code | default: shop.currency | default: "INR" }}">
+{%- endif -%}
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ seo_title | escape }}">
+<meta name="twitter:description" content="{{ seo_desc | escape }}">
+
+{%- if template.name == 'product' -%}
+  {%- assign v0 = product.selected_or_first_available_variant -%}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "name": {{ product.title | json }},
+    "url": {{ shop.url | append: product.url | json }},
+    {%- if product.featured_image -%}
+    "image": [{%- for img in product.images limit: 6 -%}{{ img | image_url: width: 1200 | prepend: 'https:' | json }}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}],
+    {%- endif -%}
+    "description": {{ product.description | strip_html | strip_newlines | strip | truncate: 500 | json }},
+    {%- if v0.sku != blank -%}"sku": {{ v0.sku | json }},{%- endif -%}
+    {%- if product.type != blank -%}"category": {{ product.type | json }},{%- endif -%}
+    "brand": { "@type": "Brand", "name": "FemZou" },
+    "offers": [
+      {%- for v in product.variants -%}
+      {
+        "@type": "Offer",
+        "url": {{ shop.url | append: v.url | json }},
+        {%- if v.sku != blank -%}"sku": {{ v.sku | json }},{%- endif -%}
+        "price": {{ v.price | divided_by: 100.0 | json }},
+        "priceCurrency": {{ cart.currency.iso_code | default: shop.currency | default: "INR" | json }},
+        "itemCondition": "https://schema.org/NewCondition",
+        "availability": "https://schema.org/{% if v.available %}InStock{% else %}OutOfStock{% endif %}",
+        "seller": { "@type": "Organization", "name": {{ shop.name | json }} }
+      }{%- unless forloop.last -%},{%- endunless -%}
+      {%- endfor -%}
+    ]
+  }
+  </script>
+{%- elsif template.name == 'article' -%}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": {{ article.title | truncate: 110 | json }},
+    {%- if article.image -%}"image": {{ article.image | image_url: width: 1200 | prepend: 'https:' | json }},{%- endif -%}
+    "datePublished": {{ article.published_at | date: '%Y-%m-%dT%H:%M:%S%z' | json }},
+    "dateModified": {{ article.updated_at | date: '%Y-%m-%dT%H:%M:%S%z' | json }},
+    "author": { "@type": "Organization", "name": "FemZou" },
+    "publisher": { "@type": "Organization", "name": "FemZou" },
+    "mainEntityOfPage": {{ shop.url | append: article.url | json }}
+  }
+  </script>
+{%- elsif template.name == 'index' -%}
+  <script type="application/ld+json">
+  [
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "FemZou",
+      "url": {{ shop.url | json }},
+      "sameAs": [
+        {%- assign socials = '' -%}
+        {%- if settings.social_instagram != blank -%}{%- assign socials = socials | append: settings.social_instagram | append: '|' -%}{%- endif -%}
+        {%- if settings.social_facebook != blank -%}{%- assign socials = socials | append: settings.social_facebook | append: '|' -%}{%- endif -%}
+        {%- if settings.social_threads != blank -%}{%- assign socials = socials | append: settings.social_threads | append: '|' -%}{%- endif -%}
+        {%- assign social_list = socials | split: '|' -%}
+        {%- for s in social_list -%}{{ s | json }}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}
+      ]
+      {%- if settings.contact_email != blank or settings.contact_phone != blank -%},
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "customer service",
+        "areaServed": "IN"
+        {%- if settings.contact_email != blank -%}, "email": {{ settings.contact_email | json }}{%- endif -%}
+        {%- if settings.contact_phone != blank -%}, "telephone": {{ settings.contact_phone | json }}{%- endif -%}
+      }
+      {%- endif -%}
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "FemZou",
+      "url": {{ shop.url | json }},
+      "potentialAction": {
+        "@type": "SearchAction",
+        {%- comment -%} built with capture: Shopify's parser rejects braces inside a quoted filter argument {%- endcomment -%}
+        {%- capture search_target -%}{{ shop.url }}{{ routes.search_url }}?q={search_term_string}&type=product{%- endcapture -%}
+        "target": {{ search_target | json }},
+        "query-input": "required name=search_term_string"
+      }
+    }
+  ]
+  </script>
+{%- endif -%}
