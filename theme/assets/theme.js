@@ -340,6 +340,23 @@
       const qv = new DOMParser().parseFromString(html, 'text/html').querySelector('[data-qv]');
       if (!qv) throw new Error('missing');
       qvBody.replaceChildren(document.importNode(qv, true));
+      /* opened from a card in the combo builder: the button picks it for the combo instead of
+         adding the single product to the cart at its own price */
+      const obCard = b.closest('[data-ob-item]');
+      const single = obCard && $('[data-add]', qvBody);
+      if (single) {
+        const pick = document.createElement('button');
+        pick.type = 'button';
+        pick.className = single.className;
+        pick.disabled = single.disabled;
+        pick.textContent = 'Add to combo';
+        pick.addEventListener('click', () => {
+          const add = $('[data-ob-add]', obCard);
+          (add && !add.hidden ? add : $('[data-ob-inc]', obCard))?.click();
+          closePanels();
+        });
+        single.replaceWith(pick);
+      }
       const t = $('[data-qv-track]', qvBody), dots = $$('[data-qv-dot]', qvBody);
       dots.forEach((d, k) => d.addEventListener('click', () => t.scrollTo({ left: t.clientWidth * k, behavior: 'smooth' })));
       t?.addEventListener('scroll', () => { const i = Math.round(t.scrollLeft / Math.max(1, t.clientWidth)); dots.forEach((d, k) => d.classList.toggle('is-on', k === i)); }, { passive: true });
@@ -580,6 +597,9 @@
       history.replaceState(null, '', u);
     }
     const remember = () => { try { sessionStorage.setItem(KEY, JSON.stringify({ n: n(), picks })); } catch (e) { /* ignore */ } };
+    /* the fixed tray's height pads the page bottom (so it never covers the footer) and lifts toasts above it */
+    const trayHeight = () => document.body.style.setProperty('--ob-tray-h', `${Math.ceil(tray.getBoundingClientRect().height)}px`);
+    addEventListener('resize', trayHeight);
     const initials = (name) => name.split(/\s+/).slice(0, 2).map((w) => w[0] || '').join('').toUpperCase();
 
     function paint() {
@@ -629,6 +649,7 @@
         upBtn.innerHTML = `<strong>Add ${more} more for just ${money(upPrice - price)} more</strong><span>Any ${up.dataset.obOffer} for ${money(upPrice)}</span>`;
       }
       tray.style.setProperty('--ob-p', String(Math.min(1, have / max)));
+      trayHeight();
       remember();
     }
 
