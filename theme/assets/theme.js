@@ -537,6 +537,7 @@
     const byId = new Map(cards.map((c) => [c.dataset.obItem, c]));
     const slots = $('[data-ob-slots]', ob), status = $('[data-ob-status]', ob), priceEl = $('[data-ob-price]', ob);
     const worthEl = $('[data-ob-worth]', ob), saveEl = $('[data-ob-save]', ob), cta = $('[data-ob-cta]', ob), tray = $('[data-ob-tray]', ob);
+    const upBtn = $('[data-ob-up]', ob) || document.createElement('button');
     document.body.classList.add('has-ob-tray');
     const KEY = 'fz-combo';
     let offer = offers[0], picks = [];
@@ -554,6 +555,30 @@
     const pre = ob.dataset.obPreselect;
     offer = (pre && offers.find((o) => o.dataset.variant === pre)) || (want && offers.find((o) => o.dataset.obOffer === want)) || offer;
     picks = picks.slice(0, n());
+    /* the next bigger combo, e.g. Any 5 when Any 3 is chosen */
+    const biggerThan = (k) => offers.filter((o) => Number(o.dataset.obOffer) > k).sort((a, b) => a.dataset.obOffer - b.dataset.obOffer)[0];
+
+    /* "Add to combo" on a product page lands here as ?add=<product id>: pick it (moving up to the
+       bigger combo if this one is already full), then drop ?add so a reload doesn't add it again */
+    let arrived = '';
+    const addId = new URL(location.href).searchParams.get('add');
+    if (addId) {
+      const card = byId.get(addId);
+      if (!card) arrived = 'That product is not part of the combo offer.';
+      else {
+        if (!picks.length) offer = offers[0]; /* a fresh combo starts with the smallest (Any 3) */
+        if (picks.length >= n()) offer = biggerThan(n()) || offer;
+        if (picks.length < n()) {
+          picks.push(addId);
+          const left = n() - picks.length;
+          arrived = `Added ${card.dataset.name} to your Any ${n()} combo. ${left ? `Pick ${left} more.` : 'Your combo is ready.'}`;
+        } else arrived = 'Your combo is full. Tap a pick in the tray to swap it.';
+      }
+      const u = new URL(location.href);
+      u.searchParams.delete('add');
+      u.searchParams.set('pick', n());
+      history.replaceState(null, '', u);
+    }
     const remember = () => { try { sessionStorage.setItem(KEY, JSON.stringify({ n: n(), picks })); } catch (e) { /* ignore */ } };
     const initials = (name) => name.split(/\s+/).slice(0, 2).map((w) => w[0] || '').join('').toUpperCase();
 
@@ -595,6 +620,14 @@
       saveEl.textContent = `You save ${money(worth - price)}`;
       cta.disabled = !full;
       cta.textContent = full ? 'Add combo to cart' : `Pick ${left} more`;
+      /* combo full and a bigger one exists: "Add 2 more for just ₹200 more" */
+      const up = full && biggerThan(max);
+      upBtn.hidden = !up;
+      if (up) {
+        const more = Number(up.dataset.obOffer) - max, upPrice = Number(up.dataset.price);
+        upBtn.dataset.to = up.dataset.obOffer;
+        upBtn.innerHTML = `<strong>Add ${more} more for just ${money(upPrice - price)} more</strong><span>Any ${up.dataset.obOffer} for ${money(upPrice)}</span>`;
+      }
       tray.style.setProperty('--ob-p', String(Math.min(1, have / max)));
       remember();
     }
@@ -682,11 +715,32 @@
       if (await addItems([{ id: Number(offer.dataset.variant), quantity: 1, properties }], cta)) { picks = []; paint(); }
     });
 
+    upBtn.addEventListener('click', () => {
+      const to = offers.find((o) => o.dataset.obOffer === upBtn.dataset.to);
+      if (!to) return;
+      to.click();
+      toast(`Switched to Any ${n()}. Your picks are kept: pick ${n() - picks.length} more.`);
+    });
+
     setTop();
     addEventListener('resize', setTop);
     filter();
     paint();
+    if (arrived) toast(arrived);
   });
+
+  /* ---- product page: show a combo in progress beside "Add to combo" ---- */
+  const comboState = $('[data-combo-state]'), comboAdd = $('[data-combo-add]');
+  if (comboState && comboAdd) {
+    try {
+      const s = JSON.parse(sessionStorage.getItem('fz-combo') || 'null');
+      if (s && Array.isArray(s.picks) && s.picks.length) {
+        const here = s.picks.filter((id) => String(id) === comboAdd.dataset.comboAdd).length;
+        comboState.textContent = `Your combo: ${s.picks.length} of ${s.n} picked${here ? `, this one included${here > 1 ? ` ×${here}` : ''}` : ''}`;
+        comboState.hidden = false;
+      }
+    } catch (e) { /* storage blocked: nothing to show */ }
+  }
 
   /* ---- sticky buy bar ---- */
   const bar = $('[data-stickybuy]'), buy = $('form.buy');

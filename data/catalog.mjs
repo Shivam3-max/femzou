@@ -409,8 +409,8 @@ for (const p of products) {
  * any plan, with COD and Razorpay, without a discount app.
  */
 export const combos = [
-  { handle: 'combo-any-3', title: 'Pick Any 3 Combo', count: 3, price: 799 },
-  { handle: 'combo-any-5', title: 'Pick Any 5 Combo', count: 5, price: 999 },
+  { handle: 'combo-any-3', title: 'Pick Any 3 Combo', count: 3, price: 699 },
+  { handle: 'combo-any-5', title: 'Pick Any 5 Combo', count: 5, price: 899 },
 ];
 
 export const categories = [

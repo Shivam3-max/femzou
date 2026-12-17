@@ -27,7 +27,7 @@
           "message_1": {
             "type": "message",
             "settings": {
-              "text": "Pick any 3 for ₹799 or any 5 for ₹999. Build your combo",
+              "text": "Pick any 3 for ₹699 or any 5 for ₹899. Build your combo",
               "link": "/pages/offers"
             }
           },
@@ -57,7 +57,7 @@
           "featured_label": "Bestseller",
           "offer_link": "/pages/offers",
           "offer_label": "Combo Offer",
-          "offer_badge": "3 for ₹799"
+          "offer_badge": "3 for ₹699"
         },
         "blocks": {
           "category_1": {

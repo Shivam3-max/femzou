@@ -13,7 +13,7 @@ INK, GOLD, CREAM = (27, 24, 21), (233, 207, 149), (244, 239, 230)
 PICKS = ["glutathione-foaming-facewash/01.jpg", "aloe-vera-gel/01.jpg", "onion-hair-oil/01.jpg", "hydrarevive-moisture-restore-lotion/01.jpg", "peach-body-lotion/01.jpg"]
 def centered(d, y, text, f, fill):
     w = d.textlength(text, font=f); d.text(((1200 - w) / 2, y), text, font=f, fill=fill)
-for n, price in [(3, "799"), (5, "999")]:
+for n, price in [(3, "699"), (5, "899")]:
     im = Image.new("RGB", (1200, 1200), INK)
     glow = Image.new("RGB", (1200, 1200), INK); gd = ImageDraw.Draw(glow)
     gd.ellipse((150, -350, 1050, 550), fill=(70, 58, 38)); glow = glow.filter(ImageFilter.GaussianBlur(160))

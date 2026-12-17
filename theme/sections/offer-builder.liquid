@@ -1,5 +1,5 @@
 {%- comment -%}
-  Mix-and-match combo builder ("Pick any 3 for ₹799", "Pick any 5 for ₹999").
+  Mix-and-match combo builder ("Pick any 3 for ₹699", "Pick any 5 for ₹899").
 
   Each offer block points at a fixed-price combo product. The shopper picks
   products here and the combo goes to the cart as one line, with the picks
@@ -129,6 +129,8 @@
         <p class="ob-tray__price"><strong data-ob-price></strong><s data-ob-worth hidden></s><span class="ob-tray__save" data-ob-save hidden></span></p>
       </div>
       <button class="btn ob-tray__cta" type="button" data-ob-cta disabled>Add combo to cart</button>
+      {%- comment -%} shown when this combo is full and a bigger one exists: "Add 2 more for just ₹200 more" {%- endcomment -%}
+      <button class="ob-tray__up" type="button" data-ob-up hidden></button>
     </div>
   </div>
 </section>
@@ -144,7 +146,7 @@
   ],
   "blocks": [
     { "type": "offer", "name": "Combo", "limit": 4, "settings": [
-      { "type": "product", "id": "product", "label": "Combo product", "info": "A product priced at the combo price, e.g. Pick Any 3 Combo at ₹799" },
+      { "type": "product", "id": "product", "label": "Combo product", "info": "A product priced at the combo price, e.g. Pick Any 3 Combo at ₹699" },
       { "type": "range", "id": "count", "label": "Products to pick", "min": 2, "max": 10, "step": 1, "default": 3 },
       { "type": "text", "id": "badge", "label": "Badge", "info": "Optional, e.g. Best value" }
     ] },

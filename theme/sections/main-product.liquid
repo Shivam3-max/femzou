@@ -101,9 +101,19 @@
     </ul>
 
     {%- if product.tags contains 'combo-offer' and section.settings.combo_link != blank -%}
+      {%- comment -%}
+        "Add to combo" puts this product into the combo builder (Any 3 unless a combo is already in
+        progress) and opens the offers page with it picked. It never adds the single product to the
+        cart: the combo goes to the cart as one line once it is full.
+      {%- endcomment -%}
+      {%- assign combo_url = section.settings.combo_link -%}
+      {%- if combo_url contains '?' -%}{%- assign combo_join = '&' -%}{%- else -%}{%- assign combo_join = '?' -%}{%- endif -%}
       <div class="combo-strip">
-        <div><strong>{{ section.settings.combo_title }}</strong><span>{{ section.settings.combo_text }}</span></div>
-        <a class="textlink" href="{{ section.settings.combo_link }}">Build a combo</a>
+        <div class="combo-strip__txt">
+          <strong>{{ section.settings.combo_title }}</strong><span>{{ section.settings.combo_text }}</span>
+          <em class="combo-strip__state" data-combo-state hidden></em>
+        </div>
+        <a class="btn combo-strip__add" href="{{ combo_url }}{{ combo_join }}add={{ product.id }}" data-combo-add="{{ product.id }}">{% render 'icon', name: 'plus' %}{{ section.settings.combo_button | default: 'Add to combo' }}</a>
       </div>
     {%- endif -%}
 
@@ -184,7 +194,8 @@
     { "type": "header", "content": "Combo offer" },
     { "type": "url", "id": "combo_link", "label": "Combo page", "info": "Shown on products tagged combo-offer, e.g. /pages/offers. Leave empty to hide." },
     { "type": "text", "id": "combo_title", "label": "Title", "default": "Part of the combo offer" },
-    { "type": "text", "id": "combo_text", "label": "Text", "default": "Any 3 for ₹799 or any 5 for ₹999. Mix and match." }
+    { "type": "text", "id": "combo_text", "label": "Text", "default": "Any 3 for ₹699 or any 5 for ₹899. Mix and match." },
+    { "type": "text", "id": "combo_button", "label": "Button", "default": "Add to combo" }
   ]
 }
 {% endschema %}

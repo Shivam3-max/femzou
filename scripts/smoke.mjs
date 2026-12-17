@@ -189,7 +189,7 @@ const run = async () => {
   const c3 = await j('/cart/add.js', { items: [{ id: 900001, quantity: 1, properties: pickA }] }) && await (await fetch(`${BASE}/cart.js`)).json();
   check('combo lines split by picks', c3.items.length, 2);
   check('combo same picks stack', c3.items.find((i) => i.properties['Pick 3'] === 'Cold Cream (50 gm)').quantity, 2);
-  check('combo price', c3.total_price, 3 * 79900);
+  check('combo price', c3.total_price, 3 * CAT.combos.find((c) => c.handle === 'combo-any-3').price * 100);
   await fetch(`${BASE}/cart/clear.js`, { method: 'POST' });
   const sug = await (await fetch(`${BASE}/search/suggest.json?q=vitamin`)).json();
   check('predictive products', sug.resources.results.products.length, gte(2));
